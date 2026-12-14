@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14263d">
-  <title>Wasserzähler · AI on the Edge</title>
+  <title>Water Meter · AI on the Edge</title>
   <link rel="icon" href="/favicon.ico?v=$COMMIT_HASH">
   <link rel="stylesheet" href="/dashboard.css?v=$COMMIT_HASH">
   <script src="/dashboard.js?v=$COMMIT_HASH" defer></script>
@@ -12,42 +12,42 @@
 <body>
   <div class="layout">
     <aside class="sidebar">
-      <a class="brand" href="#uebersicht">
+      <a class="brand" href="#overview">
         <span class="brand-icon" aria-hidden="true">≈</span>
-        <span><strong>Wasserzähler</strong><small>AI on the Edge</small></span>
+        <span><strong>Water Meter</strong><small>AI on the Edge</small></span>
       </a>
-      <button id="menu-button" class="menu-button" type="button" aria-controls="navigation" aria-expanded="false">Menü <span aria-hidden="true">☰</span></button>
-      <nav id="navigation" aria-label="Hauptnavigation">
-        <a href="#uebersicht" aria-current="page">Übersicht</a>
+      <button id="menu-button" class="menu-button" type="button" aria-controls="navigation" aria-expanded="false">Menu <span aria-hidden="true">☰</span></button>
+      <nav id="navigation" aria-label="Main navigation">
+        <a href="#overview" aria-current="page">Overview</a>
         <details>
-          <summary>Messdaten</summary>
-          <a href="#verlauf">Verlaufsdiagramm</a>
-          <a href="#tabelle">Messprotokoll</a>
-          <a href="#erkennung">Erkennungsdetails</a>
-          <a href="#export">Datenexport</a>
-          <a href="#messdateien">Messdateien</a>
-          <a href="/stream" target="_blank" rel="noopener">Livebild ↗</a>
-          <a href="/stream?flashlight=true" target="_blank" rel="noopener">Livebild mit Licht ↗</a>
+          <summary>Readings</summary>
+          <a href="#history">History chart</a>
+          <a href="#readings">Reading log</a>
+          <a href="#recognition">Recognition details</a>
+          <a href="#export">Export data</a>
+          <a href="#data-files">Data files</a>
+          <a href="/stream" target="_blank" rel="noopener">Live stream ↗</a>
+          <a href="/stream?flashlight=true" target="_blank" rel="noopener">Live stream with light ↗</a>
         </details>
         <details>
-          <summary>Kalibrierung</summary>
-          <a href="#konfiguration">Konfiguration</a>
-          <a href="#referenz">Referenzbild und Kamera</a>
-          <a href="#ausrichtung">Ausrichtungsmarken</a>
-          <a href="#ziffern">Digitale Ziffern</a>
-          <a href="#zeiger">Analoge Zeiger</a>
-          <a href="#vorwert">Letzten Wert setzen</a>
+          <summary>Calibration</summary>
+          <a href="#configuration">Configuration</a>
+          <a href="#reference">Reference image and camera</a>
+          <a href="#alignment">Alignment markers</a>
+          <a href="#digits">Digital digits</a>
+          <a href="#dials">Analog dials</a>
+          <a href="#previous-reading">Set previous reading</a>
         </details>
         <details>
           <summary>System</summary>
-          <a href="#info">Geräteinformationen</a>
-          <a href="#backup">Sichern und wiederherstellen</a>
-          <a href="#update">Firmware-Update</a>
-          <a href="#protokoll">Systemprotokoll</a>
-          <a href="#dateien">Dateiverwaltung</a>
-          <a href="#neustart">Neustart</a>
+          <a href="#info">Device info</a>
+          <a href="#backup">Backup and restore</a>
+          <a href="#update">Firmware update</a>
+          <a href="#logs">System log</a>
+          <a href="#files">File manager</a>
+          <a href="#restart">Restart</a>
           <button type="button" id="discovery" hidden>Home Assistant Discovery</button>
-          <a href="https://jomjol.github.io/AI-on-the-edge-device-docs/" target="_blank" rel="noopener">Dokumentation ↗</a>
+          <a href="https://jomjol.github.io/AI-on-the-edge-device-docs/" target="_blank" rel="noopener">Documentation ↗</a>
         </details>
       </nav>
       <p class="device-label"><span id="hostname">ESP32-CAM</span><small id="build"></small></p>
@@ -55,37 +55,37 @@
 
     <main>
       <header class="topbar">
-        <div><p class="eyebrow">WASSERZÄHLER</p><h1 id="page-title" tabindex="-1">Übersicht</h1></div>
-        <span class="badge" id="connection" role="status" data-state="neutral">Verbinde …</span>
+        <div><p class="eyebrow">WATER METER</p><h1 id="page-title" tabindex="-1">Overview</h1></div>
+        <span class="badge" id="connection" role="status" data-state="neutral">Connecting…</span>
       </header>
 
-      <section id="dashboard" aria-label="Live-Übersicht">
+      <section id="dashboard" aria-label="Live overview">
         <div class="actions">
           <div>
-            <span id="flow">Gerät wird abgefragt</span>
+            <span id="flow">Checking device</span>
             <p id="feedback" role="status"></p>
           </div>
           <div class="action-buttons">
-            <button type="button" class="secondary" id="refresh">Aktualisieren</button>
-            <button type="button" class="primary" id="measure">Messung starten</button>
+            <button type="button" class="secondary" id="refresh">Refresh</button>
+            <button type="button" class="primary" id="measure">Start reading</button>
           </div>
         </div>
 
         <div class="metrics">
           <article class="card meter">
-            <h2>Zählerstand</h2>
+            <h2>Meter reading</h2>
             <p class="metric"><span id="reading">—</span> <small>m³</small></p>
-            <p id="reading-note">Letzter gültiger Messwert</p>
+            <p id="reading-note">Last valid reading</p>
           </article>
           <article class="card">
-            <h2>Verbrauch heute</h2>
+            <h2>Usage today</h2>
             <p class="metric"><span id="today">—</span> <small>L</small></p>
-            <p id="today-note">Seit der ersten gültigen Messung heute</p>
+            <p id="today-note">Since the first valid reading today</p>
           </article>
           <article class="card">
-            <h2>Letzte gültige Messung</h2>
+            <h2>Last valid reading</h2>
             <p class="metric time" id="reading-time">—</p>
-            <p id="reading-date">Warte auf Messwert</p>
+            <p id="reading-date">Waiting for reading</p>
           </article>
         </div>
 
@@ -94,30 +94,30 @@
         <div class="detail-grid">
           <article class="card chart-card">
             <div class="card-head">
-              <div><h2>Tagesverlauf</h2><p>Verbrauch seit Tagesbeginn · Liter</p></div>
-              <a class="text-link" href="#verlauf">Verlauf öffnen →</a>
+              <div><h2>Daily usage</h2><p>Cumulative usage today in liters</p></div>
+              <a class="text-link" href="#history">View history →</a>
             </div>
             <div class="chart">
-              <canvas id="chart" role="img" aria-label="Verbrauchsverlauf des aktuellen Tages" hidden></canvas>
-              <p id="chart-empty">Messdaten werden geladen …</p>
+              <canvas id="chart" role="img" aria-label="Water usage over the current day" hidden></canvas>
+              <p id="chart-empty">Loading readings…</p>
             </div>
           </article>
           <article class="card camera-card">
             <div class="card-head">
-              <div><h2>Kamerabild</h2><p>Letzte Aufnahme mit Erkennungsbereichen</p></div>
-              <a class="text-link" href="#erkennung">Details →</a>
+              <div><h2>Camera image</h2><p>Latest image with recognition regions</p></div>
+              <a class="text-link" href="#recognition">Details →</a>
             </div>
             <div class="camera">
-              <img id="snapshot" alt="Wasserzähler mit markierten Erkennungsbereichen" width="640" height="480" hidden>
-              <p id="camera-empty">Aufnahme wird geladen …</p>
+              <img id="snapshot" alt="Water meter with annotated recognition regions" width="640" height="480" hidden>
+              <p id="camera-empty">Loading image…</p>
             </div>
           </article>
         </div>
       </section>
 
       <section id="tool" aria-labelledby="page-title" hidden>
-        <a id="open-tool" class="text-link" target="_blank" rel="noopener">Werkzeug separat öffnen ↗</a>
-        <iframe id="maincontent" name="maincontent" title="Gerätewerkzeug"></iframe>
+        <a id="open-tool" class="text-link" target="_blank" rel="noopener">Open tool in a new tab ↗</a>
+        <iframe id="maincontent" name="maincontent" title="Device tool"></iframe>
       </section>
     </main>
   </div>

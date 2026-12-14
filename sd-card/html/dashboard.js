@@ -2,25 +2,25 @@
 
 const byId = id => document.getElementById(id);
 const tools = {
-  verlauf: ["Verlaufsdiagramm", "/graph.html"],
-  tabelle: ["Messprotokoll", "/data.html"],
-  erkennung: ["Erkennungsdetails", "/value?full"],
-  export: ["Datenexport", "/data_export.html"],
-  messdateien: ["Messdateien", "/fileserver/log/data/"],
-  konfiguration: ["Konfiguration", "/edit_config.html"],
-  referenz: ["Referenzbild und Kamera", "/edit_reference.html"],
-  ausrichtung: ["Ausrichtungsmarken", "/edit_alignment.html"],
-  ziffern: ["Digitale Ziffern", "/edit_digits.html"],
-  zeiger: ["Analoge Zeiger", "/edit_analog.html"],
-  vorwert: ["Letzten Wert setzen", "/prevalue_set.html"],
-  info: ["Geräteinformationen", "/info.html"],
-  backup: ["Sichern und wiederherstellen", "/backup.html"],
-  update: ["Firmware-Update", "/ota_page.html"],
-  protokoll: ["Systemprotokoll", "/log.html"],
-  dateien: ["Dateiverwaltung", "/fileserver/"],
-  neustart: ["Neustart", "/reboot_page.html"]
+  history: ["History chart", "/graph.html"],
+  readings: ["Reading log", "/data.html"],
+  recognition: ["Recognition details", "/value?full"],
+  export: ["Export data", "/data_export.html"],
+  "data-files": ["Data files", "/fileserver/log/data/"],
+  configuration: ["Configuration", "/edit_config.html"],
+  reference: ["Reference image and camera", "/edit_reference.html"],
+  alignment: ["Alignment markers", "/edit_alignment.html"],
+  digits: ["Digital digits", "/edit_digits.html"],
+  dials: ["Analog dials", "/edit_analog.html"],
+  "previous-reading": ["Set previous reading", "/prevalue_set.html"],
+  info: ["Device info", "/info.html"],
+  backup: ["Backup and restore", "/backup.html"],
+  update: ["Firmware update", "/ota_page.html"],
+  logs: ["System log", "/log.html"],
+  files: ["File manager", "/fileserver/"],
+  restart: ["Restart", "/reboot_page.html"]
 };
-const formatter = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
+const formatter = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
 const number = value => String(value ?? "").trim() !== "" && Number.isFinite(Number(value));
 let dashboardOpen = true;
 let refreshPending = false;
@@ -31,6 +31,8 @@ let points = [];
 let snapshotKey = "";
 let measurementPending = false;
 let measurementRequestedAt = 0;
+let lastFlow = "";
+let flowBeforeRequest = "";
 
 async function request(path) {
   const controller = new AbortController();
@@ -55,9 +57,9 @@ function showRoute(focus = false) {
   dashboardOpen = !tool;
   byId("dashboard").hidden = !dashboardOpen;
   byId("tool").hidden = dashboardOpen;
-  byId("page-title").textContent = tool ? tool[0] : "Übersicht";
+  byId("page-title").textContent = tool ? tool[0] : "Overview";
   document.querySelectorAll('nav a[href^="#"]').forEach(link => {
-    const active = link.hash === (tool ? location.hash : "#uebersicht");
+    const active = link.hash === (tool ? location.hash : "#overview");
     if (active) {
       link.setAttribute("aria-current", "page");
       const details = link.closest("details");
@@ -116,16 +118,16 @@ function deviceDate(timestamp) {
 function updateReading(reading) {
   const valid = reading.error === "no error" && number(reading.value);
   const last = valid ? reading.value : reading.pre;
-  byId("reading").textContent = number(last) ? Number(last).toLocaleString("de-DE", {
+  byId("reading").textContent = number(last) ? Number(last).toLocaleString("en-GB", {
     minimumFractionDigits: Math.min(7, String(last).split(".")[1]?.length || 0),
     maximumFractionDigits: 7
   }) : "—";
   const time = readTime(reading.timestamp);
   byId("reading-time").textContent = time ? time.slice(4, 7).join(":") : "—";
-  byId("reading-date").textContent = time ? time[3] + "." + time[2] + "." + time[1] : "Warte auf Messwert";
+  byId("reading-date").textContent = time ? time[3] + "/" + time[2] + "/" + time[1] : "Waiting for reading";
   const warn = byId("warning");
   warn.hidden = !reading.error || reading.error === "no error";
-  warn.textContent = warn.hidden ? "" : "Messung verworfen · " + reading.error;
+  warn.textContent = warn.hidden ? "" : "Reading rejected · " + reading.error;
 }
 
 function updateImage(key) {
@@ -139,7 +141,7 @@ function updateImage(key) {
   image.onerror = () => {
     image.hidden = true;
     byId("camera-empty").hidden = false;
-    byId("camera-empty").textContent = "Noch kein Kamerabild verfügbar";
+    byId("camera-empty").textContent = "No camera image available yet";
     snapshotKey = "";
   };
   image.src = "/img_tmp/alg_roi.jpg?t=" + Date.now();
@@ -167,7 +169,7 @@ async function updateHistory(group, reading, force) {
   const start = samples[0]?.[1];
   points = samples.map(([minute, value]) => [minute, (value - start) * 1000]);
   byId("today").textContent = points.length > 1 ? formatter.format(points.at(-1)[1]) : "—";
-  byId("chart-empty").textContent = "Für heute sind noch nicht genug gültige Messungen im Messprotokoll.";
+  byId("chart-empty").textContent = "At least two valid readings are needed for today’s chart.";
   drawChart();
 }
 
@@ -215,7 +217,7 @@ function drawChart() {
     else ctx.moveTo(x(minute), y(liters));
   });
   ctx.stroke();
-  canvas.setAttribute("aria-label", "Verbrauchsverlauf mit " + points.length + " Messungen, heute " + formatter.format(points.at(-1)[1]) + " Liter");
+  canvas.setAttribute("aria-label", "Daily usage based on " + points.length + " readings, totaling " + formatter.format(points.at(-1)[1]) + " liters");
 }
 
 async function refresh(force = false) {
@@ -226,15 +228,15 @@ async function refresh(force = false) {
     const readings = await request("/json");
     const group = Object.hasOwn(readings, "main") ? "main" : Object.keys(readings)[0];
     const reading = readings[group];
-    if (!reading) throw new Error("Keine Zählerdaten");
+    if (!reading) throw new Error("No meter data");
     showConnection("Online", "ok");
     updateReading(reading);
     await refreshFlow(reading, force);
     if (dashboardOpen) await updateHistory(group, reading, force);
   } catch {
-    showConnection("Keine Antwort", "error");
-    byId("flow").textContent = "Gerät antwortet momentan nicht";
-    byId("reading-note").textContent = "Zuletzt empfangener Wert";
+    showConnection("No response", "error");
+    byId("flow").textContent = "The device is not responding";
+    byId("reading-note").textContent = "Last received reading";
   } finally {
     refreshPending = false;
     byId("refresh").disabled = false;
@@ -243,23 +245,25 @@ async function refresh(force = false) {
 }
 
 async function refreshFlow(reading, force) {
-  byId("reading-note").textContent = "Letzter gültiger Messwert";
+  byId("reading-note").textContent = "Last valid reading";
   const flow = await request("/statusflow").then(text => text.trim()).catch(() => "");
+  if (flow) lastFlow = flow;
   const finished = /^Flow finished/i.test(flow);
   const label = Object.entries({
-    "Flow finished": "Bereit",
-    "Take Image": "Kamera nimmt auf",
-    Aligning: "Bild wird ausgerichtet",
-    "Digitization of ROIs": "Ziffern und Zeiger werden erkannt",
-    "Post-Processing": "Messwert wird geprüft",
-    Initializing: "Gerät startet"
+    "Flow finished": "Ready",
+    "Take Image": "Capturing image",
+    Aligning: "Aligning image",
+    "Digitization of ROIs": "Recognizing digits and dials",
+    "Post-Processing": "Validating reading",
+    Initializing: "Starting device"
   }).find(([prefix]) => flow.startsWith(prefix));
-  byId("flow").textContent = label ? label[1] : flow || "Gerät verbunden";
+  byId("flow").textContent = label ? label[1] : flow || "Device connected";
   const elapsed = Date.now() - measurementRequestedAt;
-  if (measurementRequestedAt && ((finished && elapsed > 12000) || elapsed > 90000)) {
+  const completed = finished && flow !== flowBeforeRequest;
+  if (measurementRequestedAt && (completed || elapsed > 90000)) {
     measurementRequestedAt = 0;
     byId("measure").disabled = measurementPending;
-    byId("feedback").textContent = finished ? "Messrunde abgeschlossen." : "Messrunde läuft möglicherweise noch.";
+    byId("feedback").textContent = completed ? "Reading complete." : "Waiting for a new completed reading.";
   }
   if (dashboardOpen && (force || finished || !snapshotKey)) {
     updateImage(force ? String(Date.now()) : flow + reading.raw + reading.timestamp);
@@ -270,13 +274,14 @@ async function measure() {
   if (measurementPending || measurementRequestedAt) return;
   measurementPending = true;
   byId("measure").disabled = true;
+  flowBeforeRequest = lastFlow;
   try {
     await request("/flow_start");
     measurementRequestedAt = Date.now();
-    byId("feedback").textContent = "Messrunde angefordert …";
+    byId("feedback").textContent = "Reading requested…";
     scheduleRefresh(1400);
   } catch {
-    byId("feedback").textContent = "Messrunde konnte nicht gestartet werden. Automatik und Verbindung prüfen.";
+    byId("feedback").textContent = "Could not start a reading. Check the connection and automatic reading settings.";
   } finally {
     measurementPending = false;
     byId("measure").disabled = Boolean(measurementRequestedAt);
@@ -304,9 +309,9 @@ byId("discovery").addEventListener("click", async () => {
   button.disabled = true;
   try {
     await request("/mqtt_publish_discovery");
-    button.textContent = "Discovery angefordert";
+    button.textContent = "Discovery requested";
   } catch {
-    button.textContent = "Discovery fehlgeschlagen";
+    button.textContent = "Discovery failed";
   } finally {
     button.disabled = false;
   }
