@@ -70,6 +70,8 @@ public:
 
     void UpdateNameNumbers(std::vector<std::string> *_name_numbers);
 
+    const std::string &getModelPath() const { return cnnmodelfile; }
+
     t_CNNType getCNNType(){return CNNType;};
 
     string name(){return "ClassFlowCNNGeneral";}; 

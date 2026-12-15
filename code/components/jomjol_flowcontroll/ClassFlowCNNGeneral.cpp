@@ -698,6 +698,8 @@ bool ClassFlowCNNGeneral::doNeuralNetwork(string time) {
             LogFile.WriteToFile(ESP_LOG_DEBUG, TAG, "ROI #" + std::to_string(roi) + " - TfLite");
             //ESP_LOGD(TAG, "General %d - TfLite", i);
 
+            auto *region = GENERAL[n]->ROI[roi];
+            region->diagnostic_prediction = -1;
             switch (CNNType) {
                 case Analogue:
                     LogFile.WriteToFile(ESP_LOG_DEBUG, TAG, "CNN Type: Analogue");
@@ -790,6 +792,7 @@ bool ClassFlowCNNGeneral::doNeuralNetwork(string time) {
                         LogFile.WriteToFile(ESP_LOG_DEBUG, TAG, zw);
 
                         _result_save_file = result;
+                        region->diagnostic_prediction = result;
 
                         if (_fit < CNNGoodThreshold) {
                             GENERAL[n]->ROI[roi]->isReject = true;

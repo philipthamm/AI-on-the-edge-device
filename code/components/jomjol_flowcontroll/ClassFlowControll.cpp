@@ -1,4 +1,5 @@
 #include "ClassFlowControll.h"
+#include "ReadingDiagnostics.h"
 
 #include "connect_wlan.h"
 #include "read_wlanini.h"
@@ -412,6 +413,7 @@ bool ClassFlowControll::doFlow(string time)
     }*/
 
     //checkNtpStatus(0);
+    ReadingDiagnostics::beginRound();
 
     for (int i = 0; i < FlowControll.size(); ++i) {
         zw_time = getCurrentTimeString("%H:%M:%S");
@@ -427,7 +429,10 @@ bool ClassFlowControll::doFlow(string time)
             LogFile.WriteHeapInfo(zw);
         #endif
 
-        if (!FlowControll[i]->doFlow(time)) {
+        const bool stepSucceeded = FlowControll[i] == flowtakeimage
+            ? flowtakeimage->doFlow(time, ReadingDiagnostics::capturePath())
+            : FlowControll[i]->doFlow(time);
+        if (!stepSucceeded) {
             repeat++;
             LogFile.WriteToFile(ESP_LOG_WARN, TAG, "Fehler im vorheriger Schritt - wird zum " + to_string(repeat) + ". Mal wiederholt");
             if (i) { i -= 1; }   // vPrevious step must be repeated (probably take pictures)
@@ -448,6 +453,7 @@ bool ClassFlowControll::doFlow(string time)
     }
 
     zw_time = getCurrentTimeString("%H:%M:%S");
+    ReadingDiagnostics::finishRound(time, *this, flowalignment, flowdigit, flowanalog);
     setStatus("Flow finished", std::string("Flow finished (") + zw_time + ")");
     //LogFile.WriteToFile(ESP_LOG_INFO, TAG, aktstatusWithTime);
     #ifdef ENABLE_MQTT

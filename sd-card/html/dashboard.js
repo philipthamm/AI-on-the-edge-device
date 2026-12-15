@@ -5,6 +5,7 @@ const tools = {
   history: ["History chart", "/graph.html"],
   readings: ["Reading log", "/data.html"],
   recognition: ["Recognition details", "/value?full"],
+  diagnostics: ["Rejected readings", "/diagnostics.html"],
   export: ["Export data", "/data_export.html"],
   "data-files": ["Data files", "/fileserver/log/data/"],
   configuration: ["Configuration", "/edit_config.html"],

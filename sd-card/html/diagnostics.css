@@ -1,0 +1,21 @@
+body { background: #f3f7fb; }
+main { padding: clamp(12px, 3vw, 24px); }
+.actions { flex-wrap: wrap; }
+.actions button { flex-shrink: 0; }
+label { font-weight: 650; }
+select, input {
+  display: block; min-height: 42px; max-width: 100%; margin-top: 5px;
+  padding: 6px 9px; border: 1px solid #bccddd; border-radius: 6px;
+  color: #14263d; background: white; font: inherit;
+}
+#readings, #frames, #regions { display: grid; gap: 12px; margin-block: 14px; }
+#readings { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+#frames { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+#regions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
+figure { margin: 0; }
+figure img { width: 100%; max-height: 270px; object-fit: contain; margin-top: 8px; }
+#regions img { height: 90px; image-rendering: pixelated; }
+#regions input { width: 100%; }
+#regions .card, #readings .card, #frames .card { padding: 12px; overflow-wrap: anywhere; }
+#alignment { border: 1px solid #dce5ee; border-radius: 10px; background: white; }
+#alignment pre { overflow: auto; margin: 0; padding: 12px; }

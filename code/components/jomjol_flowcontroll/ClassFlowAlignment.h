@@ -40,6 +40,10 @@ public:
 
     CAlignAndCutImage *GetAlignAndCutImage() { return AlignAndCutImage; };
 
+    float getInitialRotation() const { return initialrotate; }
+    bool getInitialFlip() const { return initialflip; }
+    const RefInfo &getReference(int index) const { return References[index]; }
+
     void DrawRef(CImageBasis *_zw);
 
     bool ReadParameter(FILE *pfile, string &aktparamgraph);

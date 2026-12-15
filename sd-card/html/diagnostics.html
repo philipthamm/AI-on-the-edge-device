@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rejected readings</title>
+  <link rel="stylesheet" href="/dashboard.css?v=$COMMIT_HASH">
+  <link rel="stylesheet" href="/diagnostics.css?v=$COMMIT_HASH">
+  <script src="/jszip.min.js?v=$COMMIT_HASH" defer></script>
+  <script src="/diagnostics.js?v=$COMMIT_HASH" defer></script>
+</head>
+<body>
+  <main>
+    <div class="actions">
+      <label for="captures">Rejected reading
+        <select id="captures" disabled></select>
+      </label>
+      <button class="secondary" type="button" id="reload">Refresh list</button>
+    </div>
+    <p id="status" role="status">Loading rejected readings…</p>
+    <section id="review" hidden>
+      <div id="readings"></div>
+      <div id="frames"></div>
+      <details id="alignment"><summary>Alignment information</summary><pre></pre></details>
+      <h2>Training labels</h2>
+      <p>Enter the visible digit or dial position from 0 to below 10. For dials, decimals describe positions between marks. Leave a label blank if the image is ambiguous. Labels are saved in this browser.</p>
+      <div id="regions"></div>
+      <div class="actions">
+        <button class="primary" type="button" id="export" disabled>Download training ZIP</button>
+        <span id="export-status" role="status"></span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

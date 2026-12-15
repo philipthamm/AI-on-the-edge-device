@@ -16,7 +16,7 @@ protected:
     string namerawimage;
 
     esp_err_t camera_capture(void);
-    void takePictureWithFlash(int flash_duration);
+    void takePictureWithFlash(int flash_duration, const char *capturePath = nullptr);
 
     void SetInitialParameter(void);
 
@@ -27,6 +27,7 @@ public:
 
     bool ReadParameter(FILE *pfile, string &aktparamgraph);
     bool doFlow(string time);
+    bool doFlow(string time, const char *capturePath);
     string getHTMLSingleStep(string host);
     time_t getTimeImageTaken(void);
     string name() { return "ClassFlowTakeImage"; };

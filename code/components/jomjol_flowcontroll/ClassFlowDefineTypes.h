@@ -12,6 +12,7 @@
 struct roi {
     int posx, posy, deltax, deltay;
     float result_float;
+    float diagnostic_prediction = -1;
     int result_klasse;
     bool isReject, CCW;
     string name;

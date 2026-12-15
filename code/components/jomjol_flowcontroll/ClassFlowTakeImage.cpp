@@ -33,7 +33,7 @@ esp_err_t ClassFlowTakeImage::camera_capture(void)
     return ESP_OK;
 }
 
-void ClassFlowTakeImage::takePictureWithFlash(int flash_duration)
+void ClassFlowTakeImage::takePictureWithFlash(int flash_duration, const char *capturePath)
 {
     // in case the image is flipped, it must be reset here //
     rawImage->width = CCstatus.ImageWidth;
@@ -41,7 +41,7 @@ void ClassFlowTakeImage::takePictureWithFlash(int flash_duration)
 
     ESP_LOGD(TAG, "flash_duration: %d", flash_duration);
 
-    Camera.CaptureToBasisImage(rawImage, flash_duration);
+    Camera.CaptureToBasisImage(rawImage, flash_duration, capturePath);
 
     time(&TimeImageTaken);
     localtime(&TimeImageTaken);
@@ -540,6 +540,11 @@ string ClassFlowTakeImage::getHTMLSingleStep(string host)
 // wird bei jeder Auswertrunde aufgerufen
 bool ClassFlowTakeImage::doFlow(string zwtime)
 {
+    return doFlow(zwtime, nullptr);
+}
+
+bool ClassFlowTakeImage::doFlow(string zwtime, const char *capturePath)
+{
     psram_init_shared_memory_for_take_image_step();
 
     string logPath = CreateLogFolder(zwtime);
@@ -563,7 +568,7 @@ bool ClassFlowTakeImage::doFlow(string zwtime)
         CFstatus.changedCameraSettings = false;
     }
 
-    takePictureWithFlash(flash_duration);
+    takePictureWithFlash(flash_duration, capturePath);
 
 #ifdef WIFITURNOFF
     esp_wifi_start();

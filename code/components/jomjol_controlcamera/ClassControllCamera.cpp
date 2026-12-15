@@ -2,6 +2,7 @@
 #include "ClassLogFile.h"
 
 #include <stdio.h>
+#include <unistd.h>
 #include "driver/gpio.h"
 #include "esp_timer.h"
 #include "esp_log.h"
@@ -630,7 +631,7 @@ static size_t jpg_encode_stream(void *arg, size_t index, const void *data, size_
     return len;
 }
 
-esp_err_t CCamera::CaptureToBasisImage(CImageBasis *_Image, int delay)
+esp_err_t CCamera::CaptureToBasisImage(CImageBasis *_Image, int delay, const char *capturePath)
 {
 #ifdef DEBUG_DETAIL_ON
     LogFile.WriteHeapInfo("CaptureToBasisImage - Start");
@@ -679,6 +680,14 @@ esp_err_t CCamera::CaptureToBasisImage(CImageBasis *_Image, int delay)
     if (tmpImage)
     {
         tmpImage->LoadFromMemory(fb->buf, fb->len);
+        if (capturePath && fb->len > 0) {
+            FILE *capture = fopen(capturePath, "wb");
+            if (capture) {
+                const size_t written = fwrite(fb->buf, 1, fb->len, capture);
+                const int closed = fclose(capture);
+                if (written != fb->len || closed != 0) unlink(capturePath);
+            }
+        }
     }
     else
     {
